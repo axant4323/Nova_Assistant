@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect, status
 
 from app.models.schemas import (
+    ApprovalRequest,
+    ApprovalRespond,
     CommandRequest,
     CommandResponse,
     DeviceInfo,
@@ -126,6 +128,46 @@ async def list_notifications(
 ) -> list[dict]:
     request.app.state.rate_limiter.check(caller)
     return await request.app.state.db.list_notifications(limit=limit)
+
+
+@router.post("/approvals/request")
+async def request_approval(
+    payload: ApprovalRequest,
+    request: Request,
+    caller: str = Depends(require_device_or_admin_auth),
+) -> dict[str, str]:
+    request.app.state.rate_limiter.check(caller)
+    approvals = getattr(request.app.state, "approvals", {})
+    approvals[payload.approval_id] = "pending"
+    request.app.state.approvals = approvals
+    await request.app.state.ws_broadcast({"type": "antigravity_approval", "payload": payload.model_dump()})
+    return {"approval_id": payload.approval_id, "status": "pending"}
+
+
+@router.post("/approvals/{approval_id}/respond")
+async def respond_approval(
+    approval_id: str,
+    payload: ApprovalRespond,
+    request: Request,
+    caller: str = Depends(require_device_or_admin_auth),
+) -> dict[str, str]:
+    request.app.state.rate_limiter.check(caller)
+    approvals = getattr(request.app.state, "approvals", {})
+    status_str = "approved" if payload.approved else "denied"
+    approvals[approval_id] = status_str
+    request.app.state.approvals = approvals
+    await request.app.state.ws_broadcast({"type": "antigravity_approval_resolved", "payload": {"approval_id": approval_id, "status": status_str}})
+    return {"approval_id": approval_id, "status": status_str}
+
+
+@router.get("/approvals/{approval_id}")
+async def get_approval_status(
+    approval_id: str,
+    request: Request,
+    caller: str = Depends(require_device_or_admin_auth),
+) -> dict[str, str]:
+    approvals = getattr(request.app.state, "approvals", {})
+    return {"approval_id": approval_id, "status": approvals.get(approval_id, "unknown")}
 
 
 @router.websocket("/ws/dashboard")

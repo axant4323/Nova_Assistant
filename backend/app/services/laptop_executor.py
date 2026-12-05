@@ -12,6 +12,18 @@ ALLOWED_APPS: dict[str, list[str]] = {
     "chrome": ["google-chrome"],
     "terminal": ["gnome-terminal"],
     "files": ["nautilus"],
+    "antigravity": ["antigravity"],
+    "youtube music": ["gtk-launch", "brave-cinhimbnkkaeohfgghhklpknlkffjgod-Default.desktop"],
+    "music": ["gtk-launch", "brave-cinhimbnkkaeohfgghhklpknlkffjgod-Default.desktop"],
+    "youtube": ["gtk-launch", "brave-agimnkijcaahngcdmfeangaknmldooml-Default.desktop"],
+    "system monitor": ["gnome-system-monitor"],
+    "task manager": ["gnome-system-monitor"],
+    "whatsapp": ["gtk-launch", "brave-hnpfjngllnobngcgfapefoaidbinmjnm-Default.desktop"],
+    "github": ["xdg-open", "https://github.com"],
+    "netflix": ["xdg-open", "https://www.netflix.com"],
+    "prime video": ["xdg-open", "https://www.primevideo.com"],
+    "primevideo": ["xdg-open", "https://www.primevideo.com"],
+    "settings": ["gnome-control-center"],
 }
 
 

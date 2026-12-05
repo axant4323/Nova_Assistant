@@ -13,7 +13,7 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 class NovaApiClient(
-    var baseUrl: String = "http://127.0.0.1:8000",
+    var baseUrl: String = "http://192.168.29.103:8000",
     var token: String = "nova-dev-bootstrap-token"
 ) {
     private val client = OkHttpClient.Builder()
@@ -69,6 +69,16 @@ class NovaApiClient(
                 if (resp.isSuccessful) JSONObject(resp.body?.string() ?: "{}") else null
             }
         }.getOrNull()
+    }
+
+    suspend fun respondApproval(approvalId: String, approved: Boolean): Boolean = withContext(Dispatchers.IO) {
+        val body = JSONObject().apply { put("approved", approved) }
+        val req = Request.Builder()
+            .url("$baseUrl/approvals/$approvalId/respond")
+            .addHeader("Authorization", "Bearer $token")
+            .post(body.toString().toRequestBody(jsonType))
+            .build()
+        runCatching { client.newCall(req).execute().use { it.isSuccessful } }.getOrDefault(false)
     }
 
     suspend fun fetchNotifications(): JSONArray = withContext(Dispatchers.IO) {

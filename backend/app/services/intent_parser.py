@@ -65,6 +65,10 @@ def parse_text_to_intent(raw_text: str) -> tuple[str | None, dict[str, Any]]:
         return "laptop.shutdown", {}
     if text.startswith("open "):
         app_name = text.removeprefix("open ").strip()
+        if app_name in ("music", "youtube music"):
+            app_name = "youtube music"
+        elif app_name in ("system monitor", "task manager"):
+            app_name = "system monitor"
         return "laptop.open_application", {"app": app_name}
     if "status" in text:
         return "device.status", {}

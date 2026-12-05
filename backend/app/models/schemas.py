@@ -85,3 +85,14 @@ class PhoneNotification(BaseModel):
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
 
+
+class ApprovalRequest(BaseModel):
+    approval_id: str = Field(default_factory=lambda: str(uuid4()))
+    title: str
+    description: str = ""
+    action_type: str = "review"
+
+
+class ApprovalRespond(BaseModel):
+    approved: bool
+

@@ -100,6 +100,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun respondApproval(approvalId: String, approved: Boolean) {
+            scope.launch {
+                api.respondApproval(approvalId, approved)
+            }
+        }
+
+        @JavascriptInterface
         fun mediaAction(action: String) {
             runOnUiThread {
                 when (action) {
@@ -117,6 +124,23 @@ class MainActivity : AppCompatActivity() {
         fun reconnect(url: String) {
             api.baseUrl = url.ifBlank { "http://127.0.0.1:8000" }
             connectToCore()
+        }
+
+        @JavascriptInterface
+        fun openUrl(url: String) {
+            runOnUiThread {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+            }
+        }
+
+        @JavascriptInterface
+        fun playNotificationSound() {
+            runOnUiThread {
+                runCatching {
+                    val uri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
+                    android.media.RingtoneManager.getRingtone(this@MainActivity, uri)?.play()
+                }
+            }
         }
     }
 
@@ -137,6 +161,7 @@ class MainActivity : AppCompatActivity() {
             loadUrl("file:///android_asset/nova_console.html")
         }
         setContentView(webView)
+        enableImmersiveFullscreen()
         registerReceiver(wakeReceiver, IntentFilter(WakeWordService.ACTION_WAKE_WORD), RECEIVER_NOT_EXPORTED)
         val metaFilter = IntentFilter().apply {
             addAction("com.spotify.music.metadatachanged")
@@ -153,6 +178,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startMediaSessionPoller() {
+        scope.launch {
+            val bm = getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager
+            while (true) {
+                val pct = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
+                val charging = bm.isCharging
+                webView.evaluateJavascript("window.onNovaBattery($pct, $charging)", null)
+                kotlinx.coroutines.delay(15000)
+            }
+        }
         val enabled = androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
         if (!enabled) {
             startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -163,7 +197,13 @@ class MainActivity : AppCompatActivity() {
             while (true) {
                 runCatching {
                     val sessions = mgr.getActiveSessions(comp)
-                    val meta = sessions.firstOrNull()?.metadata
+                    val active = sessions.firstOrNull {
+                        it.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING &&
+                            !it.metadata?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE).isNullOrBlank()
+                    } ?: sessions.firstOrNull {
+                        !it.metadata?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE).isNullOrBlank()
+                    }
+                    val meta = active?.metadata
                     val title = meta?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE)
                     val artist = meta?.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST) ?: ""
                     if (!title.isNullOrBlank()) {
@@ -195,6 +235,23 @@ class MainActivity : AppCompatActivity() {
                 }
             )
         }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) enableImmersiveFullscreen()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun enableImmersiveFullscreen() {
+        window.decorView.systemUiVisibility = (
+            android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                or android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+            )
     }
 
     override fun onDestroy() {
