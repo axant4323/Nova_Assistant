@@ -1,0 +1,26 @@
+# Python / Backend
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite3
+.env
+
+# Node / Dashboard
+node_modules/
+dist/
+.vite/
+
+# Android / Gradle
+android/**/build/
+android/**/.gradle/
+android/**/local.properties
+*.apk
+*.aab
+*.iml
+.idea/
+
+# OS / Logs
+.DS_Store
+*.log

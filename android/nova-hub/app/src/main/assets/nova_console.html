@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NOVA Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#090D16',
+            card: '#121927',
+            cardHover: '#172033',
+            cyanNova: '#00E5FF',
+            violetNova: '#7C3AED',
+            emeraldNova: '#10B981',
+            amberNova: '#F59E0B',
+            roseNova: '#F43F5E',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; user-select: none; }
+    body { background-color: #090D16; margin: 0; padding: 0; overflow: hidden; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.6; }
+      75% { transform: scale(1.55); opacity: 0; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    .orb-ring-1 { animation: pulseRing 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    .orb-ring-2 { animation: pulseRing 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) 1.2s infinite; }
+    @keyframes eqBounce { 0%, 100% { height: 4px; } 50% { height: 18px; } }
+    .eq-active .eq-bar { animation: eqBounce 0.6s ease-in-out infinite; }
+    .eq-active .eq-bar:nth-child(2) { animation-delay: 0.12s; }
+    .eq-active .eq-bar:nth-child(3) { animation-delay: 0.24s; }
+    .eq-active .eq-bar:nth-child(4) { animation-delay: 0.08s; }
+  </style>
+</head>
+<body class="text-slate-100 font-sans w-screen h-screen flex overflow-hidden">
+
+  <!-- ANTIGRAVITY APPROVAL BANNER -->
+  <div id="approval-banner" class="fixed top-2.5 left-[78px] right-3 z-50 transition-all duration-300 ease-out -translate-y-[140%] opacity-0 pointer-events-none">
+    <div class="bg-[#1A1019]/95 border border-roseNova/50 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono uppercase tracking-widest text-amberNova font-bold">Antigravity Approval</span>
+            <span id="approval-intent-pill" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-roseNova/20 text-rose-200 border border-roseNova/30">laptop.shutdown</span>
+          </div>
+          <p id="approval-desc" class="text-xs text-slate-200 mt-0.5 truncate">Action requires confirmation.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="resolveApproval(false)" class="px-5 py-2.5 rounded-xl bg-white/[0.07] border border-white/10 text-xs font-bold text-slate-200">DENY</button>
+          <button onclick="resolveApproval(true)" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-roseNova to-amberNova text-xs font-extrabold text-white">ACCEPT</button>
+        </div>
+      </div>
+      <div class="w-full h-1 bg-white/10">
+        <div id="approval-countdown-bar" class="h-full bg-gradient-to-r from-amberNova to-roseNova" style="width: 100%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEFT NAVIGATION RAIL -->
+  <aside class="w-[68px] h-full bg-[#0C1220] border-r border-white/[0.08] flex flex-col items-center justify-between py-3 px-1.5 shrink-0 z-20">
+    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyanNova to-violetNova flex items-center justify-center">
+      <span class="text-obsidian font-extrabold text-xs">N</span>
+    </div>
+
+    <nav class="flex flex-col items-center gap-1.5 w-full">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn w-full py-2 rounded-xl flex flex-col items-center gap-0.5 text-cyanNova bg-cyanNova/10">
+        <span class="text-[9px] font-bold tracking-wider">HOME</span>
+      </button>
+      <button onclick="switchTab('media')" data-tab="media" class="nav-btn w-full py-2 rounded-xl flex flex-col items-center gap-0.5 text-slate-400">
+        <span class="text-[9px] font-bold tracking-wider">MEDIA</span>
+      </button>
+      <button onclick="switchTab('pc')" data-tab="pc" class="nav-btn w-full py-2 rounded-xl flex flex-col items-center gap-0.5 text-slate-400">
+        <span class="text-[9px] font-bold tracking-wider">PC/AUTO</span>
+      </button>
+      <button onclick="switchTab('alerts')" data-tab="alerts" class="nav-btn relative w-full py-2 rounded-xl flex flex-col items-center gap-0.5 text-slate-400">
+        <span id="nav-alert-dot" class="hidden absolute top-1 right-2 w-2 h-2 rounded-full bg-cyanNova"></span>
+        <span class="text-[9px] font-bold tracking-wider">ALERTS</span>
+      </button>
+      <button onclick="switchTab('setup')" data-tab="setup" class="nav-btn w-full py-2 rounded-xl flex flex-col items-center gap-0.5 text-slate-400">
+        <span class="text-[9px] font-bold tracking-wider">SETUP</span>
+      </button>
+    </nav>
+
+    <div class="flex flex-col items-center gap-1">
+      <span id="rail-ws-dot" class="w-2.5 h-2.5 rounded-full bg-amberNova"></span>
+      <span id="rail-ws-label" class="text-[7px] font-mono text-amberNova font-semibold">SYNC</span>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT STAGE -->
+  <main class="flex-1 h-full p-3 overflow-hidden relative">
+
+    <!-- PAGE 1: HOME -->
+    <section id="page-home" class="page-panel w-full h-full grid grid-cols-12 gap-3">
+      <div class="col-span-5 h-full flex flex-col gap-3">
+        <!-- Clock -->
+        <div class="flex-1 bg-card border border-white/[0.08] rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span id="home-core-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amberNova/10 border border-amberNova/25 text-[10px] font-mono text-amberNova">
+              Connecting...
+            </span>
+            <span class="text-[10px] font-mono text-slate-400">REDMI-8A</span>
+          </div>
+          <div class="my-auto">
+            <div id="home-clock" class="font-mono tabular-nums text-[40px] leading-none font-bold text-white">00:00:00</div>
+            <div id="home-date" class="text-xs text-slate-400 mt-1.5">Loading...</div>
+          </div>
+          <div class="text-[10px] font-mono text-cyanNova/80 pt-1 border-t border-white/[0.05]">NOVA // DESK CONSOLE</div>
+        </div>
+
+        <!-- Mini BT Player -->
+        <div class="bg-card border border-white/[0.08] rounded-2xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <div class="min-w-0">
+              <p id="mini-title" class="text-xs font-bold text-white truncate">Bluetooth Speaker</p>
+              <p class="text-[10px] text-slate-400 truncate">NOVA Media Deck</p>
+            </div>
+            <div id="mini-eq" class="eq-active flex items-end gap-0.5 h-4">
+              <span class="eq-bar w-0.5 h-1.5 bg-cyanNova rounded-full"></span>
+              <span class="eq-bar w-0.5 h-3 bg-cyanNova rounded-full"></span>
+              <span class="eq-bar w-0.5 h-2 bg-cyanNova rounded-full"></span>
+              <span class="eq-bar w-0.5 h-3.5 bg-cyanNova rounded-full"></span>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-4 bg-obsidian/70 rounded-xl py-1.5 border border-white/[0.05]">
+            <button onclick="mediaCmd('prev')" class="px-3 py-1 text-xs font-bold text-slate-300">PREV</button>
+            <button onclick="mediaCmd('play_pause')" class="px-4 py-1.5 rounded-full bg-cyanNova text-obsidian text-xs font-extrabold">PLAY/PAUSE</button>
+            <button onclick="mediaCmd('next')" class="px-3 py-1 text-xs font-bold text-slate-300">NEXT</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-span-7 h-full flex flex-col gap-2.5 min-h-0">
+        <!-- Voice Card -->
+        <div onclick="triggerVoice()" class="cursor-pointer bg-card border border-white/[0.08] rounded-2xl px-4 py-3 flex items-center gap-4 shrink-0">
+          <div class="relative flex items-center justify-center shrink-0">
+            <span class="orb-ring-1 absolute w-12 h-12 rounded-full border border-cyanNova/50"></span>
+            <span class="orb-ring-2 absolute w-12 h-12 rounded-full border border-cyanNova/30"></span>
+            <div class="relative w-12 h-12 rounded-full bg-gradient-to-br from-cyanNova to-blue-600 flex items-center justify-center text-obsidian font-extrabold text-xs">MIC</div>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold tracking-wider uppercase text-cyanNova">Tap to Speak to NOVA</p>
+            <p class="text-[11px] text-slate-300 mt-0.5 truncate">Auto-pauses BT music &amp; replies via TTS</p>
+          </div>
+        </div>
+
+        <!-- NL Input -->
+        <form onsubmit="handleCommandSubmit(event)" class="flex items-center gap-2 bg-card border border-white/[0.08] rounded-xl p-1.5 pl-3.5 shrink-0">
+          <input id="nl-command-input" type="text" placeholder='Try "play lofi", "good night", "lock pc"' class="w-full bg-transparent text-xs text-white placeholder-slate-500 focus:outline-none" />
+          <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-cyanNova text-obsidian text-xs font-bold shrink-0">Send</button>
+        </form>
+
+        <!-- Live Status Log -->
+        <div class="flex-1 min-h-0 bg-[#0B101C] border border-white/[0.07] rounded-2xl p-3 flex flex-col">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold mb-1">Live Status Log</span>
+          <div id="status-log-feed" class="flex-1 overflow-y-auto no-scrollbar font-mono text-[10px] space-y-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: MEDIA -->
+    <section id="page-media" class="page-panel hidden w-full h-full grid grid-cols-12 gap-3.5">
+      <div class="col-span-12 h-full bg-card border border-white/[0.08] rounded-2xl p-5 flex flex-col justify-between">
+        <span class="text-xs font-mono text-cyanNova">BLUETOOTH SPEAKER DECK</span>
+        <div class="flex items-center justify-center gap-4 my-auto">
+          <button onclick="mediaCmd('prev')" class="px-5 py-4 rounded-2xl bg-white/[0.06] text-sm font-bold">PREV</button>
+          <button onclick="mediaCmd('play_pause')" class="px-8 py-5 rounded-full bg-cyanNova text-obsidian text-base font-extrabold">PLAY / PAUSE</button>
+          <button onclick="mediaCmd('stop')" class="px-5 py-4 rounded-2xl bg-white/[0.06] text-sm font-bold">STOP</button>
+          <button onclick="mediaCmd('next')" class="px-5 py-4 rounded-2xl bg-white/[0.06] text-sm font-bold">NEXT</button>
+        </div>
+        <div class="flex items-center justify-center gap-4">
+          <button onclick="mediaCmd('vol_down')" class="px-6 py-3 rounded-xl bg-white/[0.06] font-mono text-xs font-bold">VOL -</button>
+          <button onclick="mediaCmd('vol_up')" class="px-6 py-3 rounded-xl bg-white/[0.06] font-mono text-xs font-bold">VOL +</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: PC/AUTO -->
+    <section id="page-pc" class="page-panel hidden w-full h-full grid grid-cols-12 gap-3.5">
+      <div class="col-span-6 h-full flex flex-col gap-3">
+        <button onclick="sendIntent('routine.good_morning')" class="flex-1 rounded-2xl bg-card border border-amberNova/35 p-4 text-left">
+          <p class="text-sm font-extrabold text-white">Good Morning</p>
+          <p class="text-[10px] font-mono text-amberNova mt-1">routine.good_morning</p>
+        </button>
+        <button onclick="sendIntent('routine.good_night')" class="flex-1 rounded-2xl bg-card border border-violetNova/40 p-4 text-left">
+          <p class="text-sm font-extrabold text-white">Good Night</p>
+          <p class="text-[10px] font-mono text-violet-300 mt-1">routine.good_night</p>
+        </button>
+      </div>
+      <div class="col-span-6 h-full flex flex-col gap-3">
+        <button onclick="sendIntent('laptop.lock')" class="flex-1 rounded-2xl bg-card border border-cyanNova/40 p-4 text-left">
+          <p class="text-sm font-extrabold text-white">Lock Ubuntu PC</p>
+          <p class="text-[10px] font-mono text-cyanNova mt-1">loginctl lock-session</p>
+        </button>
+        <button onclick="sendIntent('laptop.shutdown')" class="flex-1 rounded-2xl bg-card border border-roseNova/40 p-4 text-left">
+          <p class="text-sm font-extrabold text-rose-200">Shutdown Ubuntu PC</p>
+          <p class="text-[10px] font-mono text-roseNova mt-1">Requires Antigravity Approval</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 4: ALERTS -->
+    <section id="page-alerts" class="page-panel hidden w-full h-full flex flex-col gap-3">
+      <div class="flex items-center justify-between bg-card border border-white/[0.08] rounded-xl px-4 py-2">
+        <span class="text-xs font-bold text-white">Pixel 10a Notifications</span>
+        <span class="text-[10px] font-mono text-emeraldNova">SYNCED</span>
+      </div>
+      <div id="alerts-grid" class="flex-1 overflow-y-auto no-scrollbar grid grid-cols-2 gap-2.5 content-start"></div>
+    </section>
+
+    <!-- PAGE 5: SETUP -->
+    <section id="page-setup" class="page-panel hidden w-full h-full flex flex-col justify-center gap-3 bg-card border border-white/[0.08] rounded-2xl p-6">
+      <h2 class="text-sm font-extrabold text-white">NOVA Core Backend URL</h2>
+      <input id="setup-url-input" type="text" value="http://127.0.0.1:8000" class="w-full bg-obsidian border border-white/10 rounded-xl px-3 py-2.5 font-mono text-xs text-cyanNova" />
+      <button onclick="reconnectCore()" class="w-full py-3 rounded-xl bg-cyanNova text-obsidian font-extrabold text-xs">Reconnect &amp; Ping Core</button>
+    </section>
+
+  </main>
+
+  <script>
+    let approvalTimer = null;
+    let pendingIntent = '';
+
+    function updateClock() {
+      const now = new Date();
+      let h = now.getHours() % 12 || 12;
+      document.getElementById('home-clock').textContent =
+        `${String(h).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+      document.getElementById('home-date').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
+      });
+    }
+
+    function addLog(msg, level = 'info') {
+      const feed = document.getElementById('status-log-feed');
+      const now = new Date();
+      const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+      const cls = level === 'ok' ? 'text-emeraldNova' : level === 'danger' ? 'text-roseNova' : 'text-cyanNova';
+      const row = document.createElement('div');
+      row.innerHTML = `<span class="text-slate-500">[${ts}]</span> <span class="${cls} font-bold">${level.toUpperCase()}</span> <span class="text-slate-200">${msg}</span>`;
+      feed.prepend(row);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.page-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`page-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-cyanNova', active);
+        btn.classList.toggle('bg-cyanNova/10', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+      if (tab === 'alerts') document.getElementById('nav-alert-dot').classList.add('hidden');
+    }
+
+    function triggerVoice() {
+      if (window.NovaBridge) window.NovaBridge.triggerVoice();
+    }
+
+    function handleCommandSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('nl-command-input');
+      const raw = input.value.trim();
+      if (!raw) return;
+      input.value = '';
+      addLog(`Sent: "${raw}"`, 'info');
+      if (window.NovaBridge) window.NovaBridge.sendRawCommand(raw);
+    }
+
+    function sendIntent(intent) {
+      addLog(`Intent: ${intent}`, 'info');
+      if (window.NovaBridge) window.NovaBridge.sendIntent(intent, false);
+    }
+
+    function mediaCmd(action) {
+      if (window.NovaBridge) window.NovaBridge.mediaAction(action);
+    }
+
+    function reconnectCore() {
+      const url = document.getElementById('setup-url-input').value.trim();
+      if (window.NovaBridge) window.NovaBridge.reconnect(url);
+    }
+
+    function openApprovalBanner(intent, desc) {
+      pendingIntent = intent;
+      document.getElementById('approval-intent-pill').textContent = intent;
+      document.getElementById('approval-desc').textContent = desc;
+      const banner = document.getElementById('approval-banner');
+      banner.classList.remove('-translate-y-[140%]', 'opacity-0', 'pointer-events-none');
+      banner.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+    }
+
+    function resolveApproval(accepted) {
+      const banner = document.getElementById('approval-banner');
+      banner.classList.add('-translate-y-[140%]', 'opacity-0', 'pointer-events-none');
+      if (accepted && window.NovaBridge && pendingIntent) {
+        window.NovaBridge.sendIntent(pendingIntent, true);
+        addLog(`Approved: ${pendingIntent}`, 'ok');
+      } else {
+        addLog(`Denied: ${pendingIntent}`, 'danger');
+      }
+      pendingIntent = '';
+    }
+
+    window.onNovaTrackUpdate = function(title, artist) {
+      const t = title || 'No Track Playing';
+      const a = artist || 'NOVA Media Deck';
+      document.getElementById('mini-title').textContent = t;
+      const miniSub = document.querySelector('#mini-title + p');
+      if (miniSub) miniSub.textContent = a;
+    };
+
+    window.onNovaConnection = function(online) {
+      const dot = document.getElementById('rail-ws-dot');
+      const lbl = document.getElementById('rail-ws-label');
+      const badge = document.getElementById('home-core-badge');
+      dot.className = `w-2.5 h-2.5 rounded-full ${online ? 'bg-emeraldNova' : 'bg-roseNova'}`;
+      lbl.textContent = online ? 'WS OK' : 'OFF';
+      lbl.className = `text-[7px] font-mono font-semibold ${online ? 'text-emeraldNova' : 'text-roseNova'}`;
+      badge.textContent = online ? 'Ubuntu Core Online' : 'Core Offline';
+      badge.className = `inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono ${online ? 'bg-emeraldNova/10 text-emeraldNova border border-emeraldNova/25' : 'bg-roseNova/10 text-roseNova border border-roseNova/25'}`;
+    };
+
+    window.onNovaEvent = function(jsonStr) {
+      try {
+        const ev = JSON.parse(jsonStr);
+        if (ev.type === 'command_update' && ev.payload) {
+          addLog(ev.payload.message || 'Command updated', 'ok');
+          if (ev.payload.requires_confirmation) {
+            openApprovalBanner(ev.payload.intent, ev.payload.message);
+          }
+        } else if (ev.type === 'phone_notification' && ev.payload) {
+          document.getElementById('nav-alert-dot').classList.remove('hidden');
+          const grid = document.getElementById('alerts-grid');
+          const card = document.createElement('div');
+          card.className = 'bg-card border border-white/[0.08] rounded-2xl p-3';
+          card.innerHTML = `<p class="text-xs font-bold text-white">${ev.payload.app_name}: ${ev.payload.title}</p><p class="text-[11px] text-slate-400 mt-1">${ev.payload.body}</p>`;
+          grid.prepend(card);
+        }
+      } catch (e) {}
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 1000);
+      addLog('NOVA Desk Console initialized', 'ok');
+    });
+  </script>
+</body>
+</html>
+

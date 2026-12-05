@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0B0E14">
+
+    <!-- Top Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="14dp"
+        android:background="#10151E">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="NOVA // HUB"
+            android:textColor="#38BDF8"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.08" />
+        <TextView
+            android:id="@+id/tvCoreStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CORE: CONNECTING"
+            android:textColor="#F59E0B"
+            android:textSize="11sp"
+            android:fontFamily="monospace" />
+    </LinearLayout>
+
+    <!-- Antigravity Approval Banner -->
+    <LinearLayout
+        android:id="@+id/cardApproval"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_card_warn"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginTop="10dp"
+        android:padding="14dp"
+        android:visibility="gone">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ANTIGRAVITY APPROVAL REQUIRED"
+            android:textColor="#F59E0B"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvApprovalMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Action requires approval"
+            android:textColor="#E6EDF3"
+            android:textSize="14sp"
+            android:paddingTop="4dp"
+            android:paddingBottom="10dp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/btnApprove"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:text="ACCEPT"
+                android:backgroundTint="#22C55E"
+                android:textColor="#0B0E14"
+                android:textStyle="bold" />
+            <Button
+                android:id="@+id/btnDeny"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="DENY"
+                android:backgroundTint="#EF4444"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Page Container -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="14dp">
+
+        <!-- PAGE 1: HOME (Clock + Voice + Mini Player + Command) -->
+        <ScrollView
+            android:id="@+id/pageHome"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Clock Widget -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_card"
+                    android:padding="16dp"
+                    android:layout_marginBottom="12dp">
+                    <TextClock
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:format12Hour="hh:mm a"
+                        android:format24Hour="HH:mm"
+                        android:textColor="#E6EDF3"
+                        android:textSize="36sp"
+                        android:textStyle="bold"
+                        android:fontFamily="monospace" />
+                    <TextClock
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:format12Hour="EEEE, MMM d"
+                        android:format24Hour="EEEE, MMM d"
+                        android:textColor="#38BDF8"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- Voice Assistant Widget -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_card"
+                    android:padding="16dp"
+                    android:layout_marginBottom="12dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="VOICE ASSISTANT"
+                        android:textColor="#8B949E"
+                        android:textSize="11sp"
+                        android:letterSpacing="0.08" />
+                    <Button
+                        android:id="@+id/btnVoice"
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="10dp"
+                        android:text="TAP TO SPEAK TO NOVA"
+                        android:backgroundTint="#38BDF8"
+                        android:textColor="#0B0E14"
+                        android:textStyle="bold" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingTop="10dp">
+                        <EditText
+                            android:id="@+id/etCommand"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:hint="Type command..."
+                            android:textColor="#E6EDF3"
+                            android:textColorHint="#8B949E"
+                            android:background="#0B0E14"
+                            android:padding="12dp" />
+                        <Button
+                            android:id="@+id/btnSend"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="GO"
+                            android:backgroundTint="#1E293B"
+                            android:textColor="#38BDF8" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Mini Music Player Widget -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_card"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="BLUETOOTH MUSIC"
+                        android:textColor="#8B949E"
+                        android:textSize="11sp"
+                        android:letterSpacing="0.08" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingTop="8dp">
+                        <Button android:id="@+id/btnMiniPrev" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:text="PREV" android:backgroundTint="#1C2432" android:textColor="#E6EDF3" />
+                        <Button android:id="@+id/btnMiniPlay" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:layout_marginStart="6dp" android:text="PLAY/PAUSE" android:backgroundTint="#38BDF8" android:textColor="#0B0E14" />
+                        <Button android:id="@+id/btnMiniNext" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:layout_marginStart="6dp" android:text="NEXT" android:backgroundTint="#1C2432" android:textColor="#E6EDF3" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Last Response Widget -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_card"
+                    android:padding="14dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="STATUS LOG"
+                        android:textColor="#8B949E"
+                        android:textSize="11sp"
+                        android:letterSpacing="0.08" />
+                    <TextView
+                        android:id="@+id/tvLastResponse"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="NOVA Hub ready."
+                        android:textColor="#E6EDF3"
+                        android:textSize="14sp"
+                        android:paddingTop="6dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- PAGE 2: MEDIA -->
+        <LinearLayout
+            android:id="@+id/pageMedia"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_card"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="BLUETOOTH SPEAKER"
+                    android:textColor="#8B949E"
+                    android:textSize="11sp"
+                    android:letterSpacing="0.08" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingTop="12dp">
+                    <Button android:id="@+id/btnPrev" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:text="PREV" android:backgroundTint="#1C2432" android:textColor="#E6EDF3" />
+                    <Button android:id="@+id/btnPlayPause" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:layout_marginStart="6dp" android:text="PLAY/PAUSE" android:backgroundTint="#38BDF8" android:textColor="#0B0E14" />
+                    <Button android:id="@+id/btnNext" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:layout_marginStart="6dp" android:text="NEXT" android:backgroundTint="#1C2432" android:textColor="#E6EDF3" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingTop="10dp">
+                    <Button android:id="@+id/btnVolDown" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:text="VOL -" android:backgroundTint="#1C2432" android:textColor="#E6EDF3" />
+                    <Button android:id="@+id/btnStop" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:layout_marginStart="6dp" android:text="STOP" android:backgroundTint="#1C2432" android:textColor="#E6EDF3" />
+                    <Button android:id="@+id/btnVolUp" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:layout_marginStart="6dp" android:text="VOL +" android:backgroundTint="#1C2432" android:textColor="#E6EDF3" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- PAGE 3: ROUTINES & PC -->
+        <LinearLayout
+            android:id="@+id/pageRoutines"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_card"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="AUTOMATION ROUTINES"
+                    android:textColor="#8B949E"
+                    android:textSize="11sp"
+                    android:letterSpacing="0.08" />
+                <Button android:id="@+id/btnMorning" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp" android:text="GOOD MORNING" android:backgroundTint="#1C2432" android:textColor="#E6EDF3" />
+                <Button android:id="@+id/btnNight" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp" android:text="GOOD NIGHT" android:backgroundTint="#1C2432" android:textColor="#E6EDF3" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="UBUNTU LAPTOP"
+                    android:textColor="#8B949E"
+                    android:textSize="11sp"
+                    android:letterSpacing="0.08"
+                    android:paddingTop="16dp" />
+                <Button android:id="@+id/btnLockLaptop" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp" android:text="LOCK PC" android:backgroundTint="#38BDF8" android:textColor="#0B0E14" />
+                <Button android:id="@+id/btnShutdownLaptop" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp" android:text="SHUTDOWN PC" android:backgroundTint="#EF4444" android:textColor="#FFFFFF" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- PAGE 4: NOTIFICATIONS -->
+        <ScrollView
+            android:id="@+id/pageAlerts"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_card"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="PIXEL 10A NOTIFICATIONS"
+                    android:textColor="#8B949E"
+                    android:textSize="11sp"
+                    android:letterSpacing="0.08" />
+                <TextView
+                    android:id="@+id/tvNotifications"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="No notifications yet."
+                    android:textColor="#E6EDF3"
+                    android:textSize="14sp"
+                    android:paddingTop="10dp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- PAGE 5: SETUP -->
+        <LinearLayout
+            android:id="@+id/pageSetup"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_card"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CORE CONNECTION"
+                    android:textColor="#8B949E"
+                    android:textSize="11sp"
+                    android:letterSpacing="0.08" />
+                <EditText
+                    android:id="@+id/etCoreUrl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="http://127.0.0.1:8000"
+                    android:textColor="#E6EDF3"
+                    android:background="#0B0E14"
+                    android:padding="12dp" />
+                <Button
+                    android:id="@+id/btnReconnect"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="10dp"
+                    android:text="RECONNECT TO CORE"
+                    android:backgroundTint="#38BDF8"
+                    android:textColor="#0B0E14" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Bottom Navigation Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:background="#10151E">
+        <Button android:id="@+id/navHome" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="HOME" android:textSize="11sp" android:backgroundTint="#10151E" android:textColor="#38BDF8" />
+        <Button android:id="@+id/navMedia" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="MEDIA" android:textSize="11sp" android:backgroundTint="#10151E" android:textColor="#8B949E" />
+        <Button android:id="@+id/navRoutines" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="PC/AUTO" android:textSize="11sp" android:backgroundTint="#10151E" android:textColor="#8B949E" />
+        <Button android:id="@+id/navAlerts" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="ALERTS" android:textSize="11sp" android:backgroundTint="#10151E" android:textColor="#8B949E" />
+        <Button android:id="@+id/navSetup" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="SETUP" android:textSize="11sp" android:backgroundTint="#10151E" android:textColor="#8B949E" />
+    </LinearLayout>
+</LinearLayout>
