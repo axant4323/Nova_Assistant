@@ -61,5 +61,23 @@ class LaptopExecutor:
         if intent == "device.status":
             return True, "Ubuntu Core is online"
 
+        if intent.startswith("media."):
+            media_cmds = {
+                "media.play": ["playerctl", "play-pause"],
+                "media.pause": ["playerctl", "play-pause"],
+                "media.resume": ["playerctl", "play"],
+                "media.stop": ["playerctl", "stop"],
+                "media.next": ["playerctl", "next"],
+                "media.previous": ["playerctl", "previous"],
+                "media.volume_up": ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "+5%"],
+                "media.volume_down": ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "-5%"],
+            }
+            cmd = media_cmds.get(intent)
+            if cmd:
+                if self.dry_run:
+                    return True, f"[dry-run] Would run {cmd[0]}"
+                subprocess.run(cmd, check=False)
+                return True, f"Executed {intent} on Ubuntu"
+
         return False, f"Unsupported laptop intent: {intent}"
 

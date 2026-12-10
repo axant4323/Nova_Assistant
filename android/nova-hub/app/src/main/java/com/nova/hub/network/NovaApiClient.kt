@@ -38,12 +38,7 @@ class NovaApiClient(
             .build()
         runCatching {
             client.newCall(req).execute().use { resp ->
-                if (resp.isSuccessful) {
-                    val json = JSONObject(resp.body?.string() ?: "{}")
-                    val issuedToken = json.optString("token", "")
-                    if (issuedToken.isNotEmpty()) token = issuedToken
-                    true
-                } else false
+                resp.isSuccessful
             }
         }.getOrDefault(false)
     }
@@ -51,12 +46,14 @@ class NovaApiClient(
     suspend fun sendCommand(
         intent: String? = null,
         rawText: String? = null,
-        confirmed: Boolean = false
+        confirmed: Boolean = false,
+        targetDevice: String? = null
     ): JSONObject? = withContext(Dispatchers.IO) {
         val body = JSONObject().apply {
             put("source_device", "redmi_hub")
             if (intent != null) put("intent", intent)
             if (rawText != null) put("raw_text", rawText)
+            if (targetDevice != null) put("target_device", targetDevice)
             put("confirmed", confirmed)
         }
         val req = Request.Builder()
@@ -79,6 +76,15 @@ class NovaApiClient(
             .post(body.toString().toRequestBody(jsonType))
             .build()
         runCatching { client.newCall(req).execute().use { it.isSuccessful } }.getOrDefault(false)
+    }
+
+    suspend fun fetchSystemStats(): JSONObject? = withContext(Dispatchers.IO) {
+        val req = Request.Builder().url("$baseUrl/system/stats").get().build()
+        runCatching {
+            client.newCall(req).execute().use { resp ->
+                if (resp.isSuccessful) JSONObject(resp.body?.string() ?: "{}") else null
+            }
+        }.getOrNull()
     }
 
     suspend fun fetchNotifications(): JSONArray = withContext(Dispatchers.IO) {

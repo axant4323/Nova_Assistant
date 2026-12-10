@@ -6,6 +6,7 @@ __pycache__/
 *.db
 *.sqlite3
 .env
+.tv_client_key
 
 # Node / Dashboard
 node_modules/

@@ -2,6 +2,9 @@ from typing import Any
 
 from app.database.db import Database
 from app.models.schemas import CommandRequest, CommandResponse, CommandStatus, DeviceStatus
+from app.core.config import settings
+from app.integrations.gemini_client import ask_gemini
+from app.integrations.lg_tv import execute_tv_intent
 from app.services.intent_parser import ALLOWLISTED_INTENTS, parse_text_to_intent
 from app.services.laptop_executor import LaptopExecutor
 from app.services.mqtt_client import MQTTService
@@ -36,6 +39,21 @@ class CommandRouter:
             parsed_intent, parsed_params = parse_text_to_intent(cmd.raw_text)
             intent = parsed_intent
             params = {**parsed_params, **params}
+
+        if not intent and cmd.raw_text and settings.gemini_api_key:
+            ok, reply = await ask_gemini(cmd.raw_text)
+            g_status = CommandStatus.SUCCESS if ok else CommandStatus.FAILED
+            await self.db.save_command(
+                cmd.command_id, cmd.source_device, "ai.gemini", "ubuntu_core", params,
+                g_status.value, reply, cmd.created_at,
+            )
+            return CommandResponse(
+                command_id=cmd.command_id,
+                status=g_status,
+                message=reply,
+                intent="ai.gemini",
+                target_device="ubuntu_core",
+            )
 
         if not intent or intent not in ALLOWLISTED_INTENTS:
             msg = f"Intent '{intent}' is not allowlisted or could not be parsed"
@@ -116,8 +134,23 @@ class CommandRouter:
                 data={"steps": r_steps},
             )
 
-        # 6. Local Ubuntu execution or MQTT routing
-        if target == "ubuntu_core" and (intent.startswith("laptop.") or intent == "device.status"):
+        # 6. Local Ubuntu execution or LG TV or MQTT routing
+        if intent.startswith("tv."):
+            ok, tv_msg = await execute_tv_intent(intent, dry_run=self.simulator_mode)
+            final_status = CommandStatus.SUCCESS if ok else CommandStatus.FAILED
+            await self.db.save_command(
+                cmd.command_id, cmd.source_device, intent, target, params,
+                final_status.value, tv_msg, cmd.created_at,
+            )
+            return CommandResponse(
+                command_id=cmd.command_id,
+                status=final_status,
+                message=tv_msg,
+                intent=intent,
+                target_device=target,
+            )
+
+        if target == "ubuntu_core" and (intent.startswith("laptop.") or intent.startswith("media.") or intent == "device.status"):
             ok, exec_msg = self.laptop.execute(intent, params)
             final_status = CommandStatus.SUCCESS if ok else CommandStatus.FAILED
             await self.db.save_command(

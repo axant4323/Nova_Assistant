@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     simulator_mode: bool = True
     admin_bootstrap_token: str = "nova-dev-bootstrap-token"
     rate_limit_per_minute: int = 120
+    gemini_api_key: str = ""
 
 
 settings = Settings()

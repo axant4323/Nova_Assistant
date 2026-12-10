@@ -89,14 +89,15 @@
     </div>
 
     <nav class="flex flex-col items-center gap-1.5 w-full">
-      <button onclick="scrollToTab(0)" data-idx="0" class="nav-btn w-full py-2 rounded-xl text-[9px] font-semibold tracking-wider text-white bg-zinc-900">HOME</button>
-      <button onclick="scrollToTab(1)" data-idx="1" class="nav-btn w-full py-2 rounded-xl text-[9px] font-semibold tracking-wider text-zinc-500">MEDIA</button>
-      <button onclick="scrollToTab(2)" data-idx="2" class="nav-btn w-full py-2 rounded-xl text-[9px] font-semibold tracking-wider text-zinc-500">PC</button>
-      <button onclick="scrollToTab(3)" data-idx="3" class="nav-btn relative w-full py-2 rounded-xl text-[9px] font-semibold tracking-wider text-zinc-500">
-        <span id="nav-alert-dot" class="hidden absolute top-1.5 right-2.5 w-1.5 h-1.5 rounded-full bg-white"></span>
+      <button onclick="scrollToTab(0)" data-idx="0" class="nav-btn w-full py-1.5 rounded-xl text-[9px] font-semibold tracking-wider text-white bg-zinc-900">HOME</button>
+      <button onclick="scrollToTab(1)" data-idx="1" class="nav-btn w-full py-1.5 rounded-xl text-[9px] font-semibold tracking-wider text-zinc-500">MEDIA</button>
+      <button onclick="scrollToTab(2)" data-idx="2" class="nav-btn w-full py-1.5 rounded-xl text-[9px] font-semibold tracking-wider text-zinc-500">PC</button>
+      <button onclick="scrollToTab(3)" data-idx="3" class="nav-btn w-full py-1.5 rounded-xl text-[9px] font-semibold tracking-wider text-zinc-500">TV</button>
+      <button onclick="scrollToTab(4)" data-idx="4" class="nav-btn relative w-full py-1.5 rounded-xl text-[9px] font-semibold tracking-wider text-zinc-500">
+        <span id="nav-alert-dot" class="hidden absolute top-1 right-2.5 w-1.5 h-1.5 rounded-full bg-white"></span>
         ALERTS
       </button>
-      <button onclick="scrollToTab(4)" data-idx="4" class="nav-btn w-full py-2 rounded-xl text-[9px] font-semibold tracking-wider text-zinc-500">SETUP</button>
+      <button onclick="scrollToTab(5)" data-idx="5" class="nav-btn w-full py-1.5 rounded-xl text-[9px] font-semibold tracking-wider text-zinc-500">SETUP</button>
     </nav>
 
     <div class="flex flex-col items-center gap-1">
@@ -113,8 +114,10 @@
       <!-- Top bar -->
       <div class="flex items-center justify-between px-1">
         <span id="home-core-badge" class="text-[10px] font-mono text-zinc-500">Connecting...</span>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
           <span id="home-date" class="text-[11px] font-mono text-zinc-400">Loading...</span>
+          <button onclick="toggleDim()" id="btn-dim" class="text-[10px] font-mono text-zinc-400 px-2 py-0.5 rounded bg-[#0A0A0A] border border-zinc-800">DIM</button>
+          <span id="home-bt-battery" class="hidden text-[10px] font-mono text-zinc-400 px-2 py-0.5 rounded bg-[#0A0A0A] border border-zinc-800"></span>
           <span id="home-battery" class="text-[10px] font-mono text-zinc-400 px-2 py-0.5 rounded bg-[#0A0A0A] border border-zinc-800">--%</span>
         </div>
       </div>
@@ -152,9 +155,16 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button onclick="mediaCmd('prev')" class="px-3 py-1.5 text-xs text-zinc-400">PREV</button>
-          <button onclick="mediaCmd('play_pause')" class="px-4 py-1.5 rounded-full bg-white text-black text-xs font-bold">PLAY/PAUSE</button>
-          <button onclick="mediaCmd('next')" class="px-3 py-1.5 text-xs text-zinc-400">NEXT</button>
+          <button onclick="mediaCmd('prev')" class="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 flex items-center justify-center" aria-label="Previous">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button onclick="mediaCmd('play_pause')" class="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center active:scale-90 transition-transform" aria-label="Play or Pause">
+            <svg id="mini-play-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="mini-pause-icon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+          <button onclick="mediaCmd('next')" class="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 flex items-center justify-center" aria-label="Next">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
         </div>
       </div>
     </section>
@@ -184,8 +194,11 @@
         </div>
       </div>
 
-      <div class="col-span-6 h-full bg-[#0A0A0A] border border-zinc-900 rounded-2xl p-5 flex flex-col justify-between">
-        <span class="text-[10px] font-mono text-zinc-500 text-center">CONTROLS</span>
+      <div class="col-span-6 h-full card-3d bg-[#0A0A0A] border border-zinc-900 rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-mono text-zinc-500">CONTROLS</span>
+          <button onclick="toggleMediaTarget()" id="media-target-btn" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 font-mono text-[10px] text-white">TARGET: PHONE</button>
+        </div>
         <div class="flex items-center justify-center gap-3 my-auto">
           <button onclick="mediaCmd('prev')" class="w-11 h-11 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-200 flex items-center justify-center">
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
@@ -211,6 +224,10 @@
     <!-- PAGE 2: PC & APPS -->
     <section class="snap-page grid grid-cols-12 gap-3">
       <div class="col-span-5 h-full flex flex-col gap-3">
+        <button onclick="wakePc()" class="card-3d rounded-2xl bg-[#0A0A0A] border border-zinc-900 p-3 text-left">
+          <p class="text-xs font-bold text-white">Wake Ubuntu PC</p>
+          <p class="text-[9px] font-mono text-zinc-500 mt-0.5">WoWLAN (d0:39:57:53:74:63)</p>
+        </button>
         <button onclick="sendIntent('laptop.lock')" class="card-3d flex-1 rounded-2xl bg-[#0A0A0A] border border-zinc-900 p-4 text-left">
           <p class="text-sm font-bold text-white">Lock Ubuntu PC</p>
           <p class="text-[10px] font-mono text-zinc-500 mt-1">loginctl lock-session</p>
@@ -219,6 +236,9 @@
           <p class="text-sm font-bold text-zinc-300">Shutdown Ubuntu PC</p>
           <p class="text-[10px] font-mono text-zinc-600 mt-1">Requires Confirmation</p>
         </button>
+        <div id="pc-stats" class="card-3d rounded-xl bg-[#0A0A0A] border border-zinc-900 px-3 py-2 font-mono text-[10px] text-zinc-400 flex justify-between">
+          <span>LOAD: --</span><span>RAM: --%</span><span>BAT: --%</span>
+        </div>
       </div>
       <div class="col-span-7 h-full grid grid-cols-2 gap-2.5">
         <button onclick="sendApp('antigravity')" class="card-3d rounded-2xl bg-[#0A0A0A] border border-zinc-900 p-3 flex items-center gap-2.5 text-left">
@@ -260,7 +280,43 @@
       </div>
     </section>
 
-    <!-- PAGE 3: ALERTS -->
+    <!-- PAGE 3: LG TV -->
+    <section class="snap-page grid grid-cols-12 gap-3.5">
+      <div class="col-span-6 h-full flex flex-col gap-3">
+        <button onclick="sendIntent('tv.power_on')" class="card-3d flex-1 rounded-2xl bg-[#0A0A0A] border border-zinc-900 p-5 text-left">
+          <p class="text-base font-bold text-white">TV Power ON</p>
+          <p class="text-[10px] font-mono text-zinc-500 mt-1">Wake-on-LAN (192.168.29.44)</p>
+        </button>
+        <button onclick="sendIntent('tv.power_off')" class="card-3d flex-1 rounded-2xl bg-[#0A0A0A] border border-zinc-800 p-5 text-left">
+          <p class="text-base font-bold text-zinc-300">TV Power OFF</p>
+          <p class="text-[10px] font-mono text-zinc-600 mt-1">LG webOS</p>
+        </button>
+      </div>
+      <div class="col-span-6 h-full flex flex-col gap-3">
+        <div class="grid grid-cols-2 gap-2.5 flex-1">
+          <button onclick="sendIntent('tv.volume_up')" class="card-3d rounded-2xl bg-[#0A0A0A] border border-zinc-900 p-4 text-left">
+            <p class="text-sm font-bold text-white">Volume +</p>
+          </button>
+          <button onclick="sendIntent('tv.volume_down')" class="card-3d rounded-2xl bg-[#0A0A0A] border border-zinc-900 p-4 text-left">
+            <p class="text-sm font-bold text-white">Volume -</p>
+          </button>
+          <button onclick="sendIntent('tv.mute')" class="card-3d rounded-2xl bg-[#0A0A0A] border border-zinc-900 p-4 text-left">
+            <p class="text-sm font-bold text-white">Mute</p>
+          </button>
+          <button onclick="sendIntent('tv.launch_youtube')" class="card-3d rounded-2xl bg-[#0A0A0A] border border-zinc-900 p-4 text-left">
+            <p class="text-sm font-bold text-white">YouTube</p>
+          </button>
+          <button onclick="sendIntent('tv.launch_netflix')" class="card-3d rounded-2xl bg-[#0A0A0A] border border-zinc-900 p-4 text-left">
+            <p class="text-sm font-bold text-white">Netflix</p>
+          </button>
+          <button onclick="sendIntent('tv.launch_prime')" class="card-3d rounded-2xl bg-[#0A0A0A] border border-zinc-900 p-4 text-left">
+            <p class="text-sm font-bold text-white">Prime Video</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: ALERTS -->
     <section class="snap-page flex flex-col gap-3">
       <div class="flex items-center justify-between bg-[#0A0A0A] border border-zinc-900 rounded-xl px-4 py-2">
         <span class="text-xs font-bold text-white">Notifications</span>
@@ -307,6 +363,7 @@
 
     function addLog(msg) {
       const feed = document.getElementById('status-log-feed');
+      if (!feed) return;
       const now = new Date();
       const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
       const row = document.createElement('div');
@@ -340,23 +397,46 @@
       if (window.NovaBridge) window.NovaBridge.sendRawCommand(raw);
     }
     function sendIntent(intent) { addLog(`Intent: ${intent}`); if (window.NovaBridge) window.NovaBridge.sendIntent(intent, false); }
+    function wakePc() { if (window.NovaBridge) window.NovaBridge.wakePc('d0:39:57:53:74:63'); }
     function sendApp(appName) { if (window.NovaBridge) window.NovaBridge.sendRawCommand(`open ${appName}`); }
+
+    let mediaTarget = 'phone';
+    let phoneTrack = { title: 'No Track Playing', artist: 'Phone Media' };
+    let pcTrack = { title: 'No Track Playing', artist: 'Ubuntu PC' };
+
+    function renderMediaTrack() {
+      const tr = mediaTarget === 'pc' ? pcTrack : phoneTrack;
+      document.getElementById('mini-title').textContent = tr.title;
+      document.getElementById('mini-artist').textContent = tr.artist;
+      document.getElementById('media-title').textContent = tr.title;
+      document.getElementById('media-artist').textContent = tr.artist;
+    }
+
+    function toggleMediaTarget() {
+      mediaTarget = mediaTarget === 'phone' ? 'pc' : 'phone';
+      document.getElementById('media-target-btn').textContent = `TARGET: ${mediaTarget.toUpperCase()}`;
+      renderMediaTrack();
+    }
 
     function mediaCmd(action) {
       if (action === 'play_pause') {
         isPlaying = !isPlaying;
         document.getElementById('media-play-icon')?.classList.toggle('hidden', isPlaying);
         document.getElementById('media-pause-icon')?.classList.toggle('hidden', !isPlaying);
+        document.getElementById('mini-play-icon')?.classList.toggle('hidden', isPlaying);
+        document.getElementById('mini-pause-icon')?.classList.toggle('hidden', !isPlaying);
         document.getElementById('media-eq')?.classList.toggle('eq-active', isPlaying);
         document.getElementById('mini-eq')?.classList.toggle('eq-active', isPlaying);
       } else if (action === 'stop') {
         isPlaying = false;
         document.getElementById('media-play-icon')?.classList.remove('hidden');
         document.getElementById('media-pause-icon')?.classList.add('hidden');
+        document.getElementById('mini-play-icon')?.classList.remove('hidden');
+        document.getElementById('mini-pause-icon')?.classList.add('hidden');
         document.getElementById('media-eq')?.classList.remove('eq-active');
         document.getElementById('mini-eq')?.classList.remove('eq-active');
       }
-      if (window.NovaBridge) window.NovaBridge.mediaAction(action);
+      if (window.NovaBridge) window.NovaBridge.mediaAction(action, mediaTarget);
     }
 
     function reconnectCore() {
@@ -387,16 +467,47 @@
     }
 
     window.onNovaTrackUpdate = function(title, artist) {
-      const t = title || 'No Track Playing';
-      const a = artist || 'Media Deck';
-      document.getElementById('mini-title').textContent = t;
-      document.getElementById('mini-artist').textContent = a;
-      document.getElementById('media-title').textContent = t;
-      document.getElementById('media-artist').textContent = a;
+      phoneTrack = { title: title || 'No Track Playing', artist: artist || 'Phone Media' };
+      if (mediaTarget === 'phone') renderMediaTrack();
+    };
+
+    let isDimmed = false;
+    function toggleDim() {
+      isDimmed = !isDimmed;
+      document.body.style.opacity = isDimmed ? '0.28' : '1';
+      document.getElementById('btn-dim').textContent = isDimmed ? 'BRIGHT' : 'DIM';
+    }
+
+    window.onNovaSystemStats = function(jsonStr) {
+      try {
+        const s = JSON.parse(jsonStr);
+        const bt = (s.bt_battery_pct >= 0) ? ` · BT: ${s.bt_battery_pct}%` : '';
+        document.getElementById('pc-stats').innerHTML =
+          `<span>LOAD: ${s.load}</span><span>RAM: ${s.ram_pct}%</span><span>BAT: ${s.battery_pct >= 0 ? s.battery_pct + '%' : 'AC'}${bt}</span>`;
+        if (s.pc_track) {
+          const [t, a] = s.pc_track.split(' — ');
+          pcTrack = { title: t || s.pc_track, artist: a || 'Ubuntu PC' };
+        } else {
+          pcTrack = { title: 'No Track Playing', artist: 'Ubuntu PC' };
+        }
+        if (mediaTarget === 'pc') renderMediaTrack();
+      } catch (e) {}
+    };
+
+    window.onNovaBtBattery = function(text) {
+      const el = document.getElementById('home-bt-battery');
+      if (text) {
+        el.textContent = text;
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
     };
 
     window.onNovaBattery = function(pct, charging) {
-      document.getElementById('home-battery').textContent = `${pct}%${charging ? ' ⚡' : ''}`;
+      const el = document.getElementById('home-battery');
+      el.textContent = `${pct}%${charging ? ' ⚡' : ''}`;
+      document.body.style.backgroundColor = (pct <= 15 && !charging) ? '#3B0712' : '#000000';
     };
 
     window.onNovaConnection = function(online) {

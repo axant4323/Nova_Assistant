@@ -107,7 +107,20 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun mediaAction(action: String) {
+        fun mediaAction(action: String, target: String) {
+            if (target == "pc") {
+                val intentName = when (action) {
+                    "play_pause" -> "media.play"
+                    "next" -> "media.next"
+                    "prev" -> "media.previous"
+                    "stop" -> "media.stop"
+                    "vol_up" -> "media.volume_up"
+                    "vol_down" -> "media.volume_down"
+                    else -> return
+                }
+                scope.launch { api.sendCommand(intent = intentName, targetDevice = "ubuntu_core") }
+                return
+            }
             runOnUiThread {
                 when (action) {
                     "play_pause" -> media.playPause()
@@ -139,6 +152,27 @@ class MainActivity : AppCompatActivity() {
                 runCatching {
                     val uri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
                     android.media.RingtoneManager.getRingtone(this@MainActivity, uri)?.play()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun wakePc(mac: String) {
+            scope.launch(Dispatchers.IO) {
+                runCatching {
+                    val macBytes = mac.split(":").map { it.toInt(16).toByte() }.toByteArray()
+                    val packet = ByteArray(6 + 16 * macBytes.size)
+                    for (i in 0 until 6) packet[i] = 0xFF.toByte()
+                    for (i in 6 until packet.size step macBytes.size) {
+                        System.arraycopy(macBytes, 0, packet, i, macBytes.size)
+                    }
+                    java.net.DatagramSocket().use { sock ->
+                        sock.broadcast = true
+                        for (ip in listOf("192.168.29.255", "255.255.255.255")) {
+                            val addr = java.net.InetAddress.getByName(ip)
+                            sock.send(java.net.DatagramPacket(packet, packet.size, addr, 9))
+                        }
+                    }
                 }
             }
         }
@@ -184,7 +218,27 @@ class MainActivity : AppCompatActivity() {
                 val pct = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
                 val charging = bm.isCharging
                 webView.evaluateJavascript("window.onNovaBattery($pct, $charging)", null)
-                kotlinx.coroutines.delay(15000)
+                runCatching {
+                    val btAdapter = android.bluetooth.BluetoothAdapter.getDefaultAdapter()
+                    val bonded = btAdapter?.bondedDevices.orEmpty()
+                    var btText = ""
+                    for (dev in bonded) {
+                        val m = dev.javaClass.getMethod("getBatteryLevel")
+                        val lvl = m.invoke(dev) as? Int ?: -1
+                        if (lvl in 0..100) {
+                            btText = "${dev.name}: $lvl%"
+                            break
+                        }
+                    }
+                    val btEsc = JSONObject.quote(btText)
+                    webView.evaluateJavascript("window.onNovaBtBattery($btEsc)", null)
+                }
+                if (!isCoreOnline) connectToCore()
+                api.fetchSystemStats()?.let { st ->
+                    val stEsc = JSONObject.quote(st.toString())
+                    webView.evaluateJavascript("window.onNovaSystemStats($stEsc)", null)
+                }
+                kotlinx.coroutines.delay(5000)
             }
         }
         val enabled = androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
@@ -217,9 +271,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private var isCoreOnline = false
+
     private fun connectToCore() {
         scope.launch {
             val ok = api.registerHub()
+            isCoreOnline = ok
             webView.evaluateJavascript("window.onNovaConnection($ok)", null)
             api.connectWebSocket(
                 onEvent = { event ->
@@ -229,6 +286,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 },
                 onStateChange = { online ->
+                    isCoreOnline = online
                     runOnUiThread {
                         webView.evaluateJavascript("window.onNovaConnection($online)", null)
                     }

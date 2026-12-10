@@ -25,6 +25,54 @@ async def health() -> dict[str, str]:
     return {"status": "ok", "service": "nova-core"}
 
 
+@router.get("/system/stats")
+async def system_stats() -> dict[str, str | int]:
+    import os
+    from pathlib import Path
+
+    load1 = round(os.getloadavg()[0], 2)
+    mem_total = mem_avail = 0
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        if line.startswith("MemTotal:"):
+            mem_total = int(line.split()[1])
+        elif line.startswith("MemAvailable:"):
+            mem_avail = int(line.split()[1])
+    ram_pct = round(((mem_total - mem_avail) / mem_total) * 100) if mem_total else 0
+
+    bat_pct = -1
+    for p in Path("/sys/class/power_supply").glob("BAT*/capacity"):
+        bat_pct = int(p.read_text().strip())
+        break
+
+    bt_bat = -1
+    try:
+        import subprocess
+        out = subprocess.check_output(["upower", "-d"], text=True, timeout=2)
+        in_bt = False
+        for line in out.splitlines():
+            if "headset" in line.lower() or "bluetooth" in line.lower() or "audio" in line.lower():
+                in_bt = True
+            elif line.startswith("Device:"):
+                in_bt = False
+            elif in_bt and "percentage:" in line:
+                bt_bat = int(line.split(":")[1].strip().rstrip("%"))
+                break
+    except Exception:
+        pass
+
+    pc_track = ""
+    try:
+        import subprocess
+        pc_track = subprocess.check_output(
+            ["playerctl", "metadata", "--format", "{{title}} — {{artist}}"],
+            text=True, timeout=1, stderr=subprocess.DEVNULL
+        ).strip()
+    except Exception:
+        pass
+
+    return {"load": str(load1), "ram_pct": ram_pct, "battery_pct": bat_pct, "bt_battery_pct": bt_bat, "pc_track": pc_track}
+
+
 @router.get("/ready")
 async def ready(request: Request) -> dict[str, str]:
     if getattr(request.app.state, "db", None) is None:
