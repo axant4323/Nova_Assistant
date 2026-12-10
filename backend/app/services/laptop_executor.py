@@ -41,6 +41,10 @@ class LaptopExecutor:
                 return False, f"Application '{app_key}' is not in the allowlist"
             if self.dry_run:
                 return True, f"[dry-run] Would launch {app_key} ({cmd[0]})"
+            if shutil.which("wmctrl") is not None:
+                res = subprocess.run(["wmctrl", "-a", app_key], capture_output=True)
+                if res.returncode == 0:
+                    return True, f"Switched to open {app_key} window"
             if shutil.which(cmd[0]) is None:
                 return False, f"Executable '{cmd[0]}' not found on PATH"
             subprocess.Popen(cmd, start_new_session=True)

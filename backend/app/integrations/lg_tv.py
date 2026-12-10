@@ -52,6 +52,10 @@ async def execute_tv_intent(intent: str, dry_run: bool = False) -> tuple[bool, s
         if intent == "tv.launch_prime":
             await client.launch_app("amazon")
             return True, "Launched Prime Video on LG TV"
+        if intent in ("tv.hdmi_1", "tv.hdmi_2", "tv.hdmi_3"):
+            num = intent.split("_")[1]
+            await client.set_input(f"HDMI_{num}")
+            return True, f"Switched LG TV to HDMI {num}"
         return False, f"Unsupported TV intent: {intent}"
     except Exception as exc:
         return False, f"LG TV error: {exc}"
